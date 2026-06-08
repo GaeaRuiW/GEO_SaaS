@@ -1,0 +1,14 @@
+{
+  "sessions": {
+    "omx-1780901925400-iqwcvy": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|已补上“新兴品牌 / 初创产品”模式，并完成验证。 做了这些： - 新增 **品牌阶段选择** - 成熟/已有认知品牌 - 新兴品牌/初创产品 - 新增新兴品牌 prompt 分层： - 实体识别 - 品类归属 - 描述准确性 / claim 核验 - 来源真空 - 竞品邻接 - 高意图推荐进入 - 风险疑虑 - geo 内容补强 - 后端新增 `emergingdiagnostics` - emerging readiness 分数 - unknown / misunderstood / source-vacuum / known but not recommended / emerging-ready 诊断 - 实体识别率 - 品类匹配率 - 证据可用率 - 来源真空率 - 推荐进入率 - 误解风险 - 风险样本 - 下一步动作建议 - dashboard 新增 **新兴品牌诊断区** - readiness 分数卡 - 诊断标签 - 6 个诊断指标 - 下一步动作 - 风险样本 - prompt matrix 增加 `stage` 字段，方便看每个 prompt 属于哪一层。 - mock 模式也支持新兴品牌场景，会模拟： - ai 不知道品牌 - ai 混淆品类 - ai 证据不足 - ai 知道但不推荐 - ai 能进入新兴候选 - 更新了： - `readme.md` - `docs/architecture.md` - `.omx/plans/geo-saas-demo-plan.md` - `think.txt` 验证结果： - `node --check` 通过 - `npm test` 通过：8/8 - `docker compose config` 通过 - api smoke 通过： - `/health` ok - `/api/run-scan` with `brandstage=emerging` 返回 `emergingdiagnostics` 现在跑 demo 时，输入例如： - 领域：白酒 - 品牌阶段：新兴品牌/初创产品 - 品牌：剑北春 - 竞品：茅台、剑南春、汾酒 - mock 模式 就能看到新兴品牌专用诊断。",
+        "first_seen_at": "2026-06-08T07:57:59.528Z",
+        "last_seen_at": "2026-06-08T07:57:59.528Z",
+        "repeat_count": 1,
+        "last_turn_id": "019ea634-0026-74c2-8041-93ff23532bc0",
+        "last_thread_id": null
+      }
+    }
+  }
+}

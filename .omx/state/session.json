@@ -1,0 +1,10 @@
+{
+  "session_id": "omx-1780901925400-iqwcvy",
+  "native_session_id": "019ea606-eba5-7b21-8921-d464c10728f2",
+  "started_at": "2026-06-08T06:58:45.687Z",
+  "cwd": "/root/workspace/GEO_SaaS",
+  "pid": 1491257,
+  "platform": "linux",
+  "pid_start_ticks": 273761904,
+  "pid_cmdline": "/root/.nvm/versions/node/v20.19.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex --yolo -c model_instructions_file=\"/root/workspace/GEO_SaaS/.omx/state/sessions/omx-1780901925400-iqwcvy/AGENTS.md\""
+}

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GEO SaaS Demo · AI Search Visibility OS</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <nav class="topbar">
+          <div class="brandmark">
+            <span class="logo">G</span>
+            <div>
+              <strong>GEO SaaS Demo</strong>
+              <small>教育 & 白酒 · AI Search Visibility OS</small>
+            </div>
+          </div>
+          <div class="nav-actions">
+            <button class="nav-link active" data-view="dashboard">Dashboard</button>
+            <button class="nav-link" data-view="admin">管理页 / API Keys</button>
+            <button class="nav-link" data-view="architecture">架构 & Workflow</button>
+          </div>
+        </nav>
+        <section class="hero-copy">
+          <div>
+            <p class="eyebrow">AI 提及率监控 + GEO 建议生成器</p>
+            <h1>看清 AI 如何推荐你的品牌、竞品和来源。</h1>
+            <p>
+              先用教育和白酒两个行业验证：批量询问豆包、DeepSeek、MiniMax、通义千问、文心/千帆、腾讯混元、GLM 等模型，输出提及率、Share of Voice、引用来源和行动建议。
+            </p>
+          </div>
+          <div class="hero-card">
+            <span class="status-dot"></span>
+            <strong>Demo 安全边界</strong>
+            <p>API Key 仅保存在浏览器 localStorage；服务端不落库。Mock 模式无需 key，Live 模式才会把 key 发给本地 server 转发调用。</p>
+          </div>
+        </section>
+      </header>
+
+      <main>
+        <section id="dashboardView" class="view active-view">
+          <div class="grid two-cols">
+            <section class="panel control-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Step 1</p>
+                  <h2>创建扫描任务</h2>
+                </div>
+                <button id="loadPresetBtn" class="ghost-btn">载入领域默认案例</button>
+              </div>
+
+              <label>
+                垂直领域
+                <select id="verticalSelect"></select>
+              </label>
+
+              <label>
+                目标品牌 <span class="hint">可用 / 或 、 添加别名，例如 “五粮液/普五”</span>
+                <input id="brandInput" type="text" placeholder="例如：五粮液" />
+              </label>
+
+              <label>
+                竞品列表 <span class="hint">一行一个，或用逗号分隔</span>
+                <textarea id="competitorsInput" rows="4" placeholder="茅台&#10;剑南春&#10;汾酒"></textarea>
+              </label>
+
+              <div class="inline-fields">
+                <label>
+                  品牌阶段
+                  <select id="brandStageSelect">
+                    <option value="mature">成熟/已有认知品牌</option>
+                    <option value="emerging">新兴品牌/初创产品</option>
+                  </select>
+                </label>
+                <label>
+                  Prompt 数量
+                  <input id="promptLimitInput" type="number" min="1" max="12" value="8" />
+                </label>
+                <label>
+                  运行模式
+                  <select id="runModeSelect">
+                    <option value="mock">Mock 演示（无需 key）</option>
+                    <option value="live">Live API（使用管理页 key）</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <div class="label-row">
+                  <strong>本次启用 Provider</strong>
+                  <a href="#admin" data-link-view="admin">去管理页配置 key</a>
+                </div>
+                <div id="providerChips" class="provider-chips"></div>
+              </div>
+
+              <button id="runScanBtn" class="primary-btn">运行 AI Visibility Scan</button>
+              <p id="runStatus" class="run-status"></p>
+            </section>
+
+            <section class="panel summary-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Step 2</p>
+                  <h2>Demo 输出</h2>
+                </div>
+                <button id="downloadJsonBtn" class="ghost-btn" disabled>下载 JSON</button>
+              </div>
+              <div id="emptyState" class="empty-state">
+                <strong>还没有扫描结果</strong>
+                <p>建议先用 Mock 模式跑一遍教育或白酒案例，再去管理页配置真实 API Key 做 Live 测试。</p>
+              </div>
+              <div id="kpiGrid" class="kpi-grid hidden"></div>
+            </section>
+          </div>
+
+          <section id="resultsView" class="results-view hidden">
+            <div class="grid two-cols">
+              <section class="panel">
+                <div class="panel-header compact">
+                  <h2>AI Share of Voice</h2>
+                  <span id="scanMeta" class="hint"></span>
+                </div>
+                <div id="sovChart" class="bar-list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-header compact">
+                  <h2>来源 / 情感</h2>
+                </div>
+                <div id="sourceSentiment" class="source-sentiment"></div>
+              </section>
+            </div>
+
+            <section id="emergingDiagnosticsPanel" class="panel hidden">
+              <div class="panel-header compact">
+                <h2>新兴品牌诊断</h2>
+                <span class="hint">实体识别 · 品类归属 · 证据基础 · 推荐进入</span>
+              </div>
+              <div id="emergingDiagnostics" class="emerging-diagnostics"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header compact">
+                <h2>优先行动建议</h2>
+                <span class="hint">由缺口规则生成，后续可接 Agent 自动生成 Brief</span>
+              </div>
+              <div id="recommendations" class="recommendations"></div>
+            </section>
+
+            <div class="grid two-cols">
+              <section class="panel">
+                <div class="panel-header compact">
+                  <h2>Opportunity Prompts</h2>
+                  <span class="hint">目标缺席但竞品出现</span>
+                </div>
+                <div id="opportunities" class="opportunity-list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-header compact">
+                  <h2>Provider / Model Breakdown</h2>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Provider</th><th>Model</th><th>Runs</th><th>提及率</th><th>平均延迟</th><th>错误</th></tr></thead>
+                    <tbody id="providerBreakdownBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel">
+              <div class="panel-header compact">
+                <h2>Prompt Matrix</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Topic</th><th>Intent</th><th>Stage</th><th>Prompt</th><th>目标提及率</th><th>竞品提及</th></tr></thead>
+                  <tbody id="promptBreakdownBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header compact">
+                <h2>Raw AI Responses</h2>
+                <span class="hint">用于解释“为什么竞品被推荐”</span>
+              </div>
+              <div id="rawResults" class="raw-results"></div>
+            </section>
+          </section>
+        </section>
+
+        <section id="adminView" class="view">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Admin</p>
+                <h2>Provider API Key 配置</h2>
+              </div>
+              <div class="admin-actions">
+                <button id="saveProviderConfigBtn" class="primary-btn">保存配置</button>
+                <button id="clearKeysBtn" class="ghost-btn danger">清空本地 keys</button>
+                <button id="resetProvidersBtn" class="ghost-btn">恢复默认</button>
+              </div>
+            </div>
+            <div class="notice">
+              <strong>Demo 提醒：</strong>Key 保存在当前浏览器 localStorage；请不要在共享电脑保存生产 key。生产版应改为登录态 + KMS 加密 + 服务端租户隔离。
+            </div>
+            <div id="providerCards" class="provider-card-grid"></div>
+          </section>
+        </section>
+
+        <section id="architectureView" class="view">
+          <section class="panel docs-panel">
+            <p class="eyebrow">Architecture</p>
+            <h2>架构 & Workflow 摘要</h2>
+            <div class="workflow-steps">
+              <div><span>1</span><strong>Admin 配置</strong><p>按 provider 配置 API Key、Base URL、Model、extra JSON。</p></div>
+              <div><span>2</span><strong>行业 Prompt Pack</strong><p>教育/白酒各自维护高意图、对比、风险、来源类 prompt。</p></div>
+              <div><span>3</span><strong>Provider Fan-out</strong><p>Mock 模式 deterministic；Live 模式调用 OpenAI-compatible chat completions。</p></div>
+              <div><span>4</span><strong>Normalize & Analyze</strong><p>统一响应后提取品牌、竞品、位置、情感、URL 和来源类型。</p></div>
+              <div><span>5</span><strong>Action Workflow</strong><p>输出目标缺席但竞品出现的问题，以及官网、PR、社区、第三方来源动作。</p></div>
+            </div>
+            <pre class="ascii-diagram">Browser SPA → /api/run-scan → Prompt Pack → Providers → Analyzer → Dashboard
+      ↑             ↓
+ Admin localStorage  /api/test-provider</pre>
+            <p>完整文档见 <code>docs/architecture.md</code>，实施计划见 <code>.omx/plans/geo-saas-demo-plan.md</code>。</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

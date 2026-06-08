@@ -1,0 +1,10 @@
+.git
+.omx/logs
+.omx/state
+node_modules
+npm-debug.log*
+.DS_Store
+.env
+.env.*
+*.local
+/tmp
